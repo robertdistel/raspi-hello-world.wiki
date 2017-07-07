@@ -18,7 +18,7 @@ Now install a whole bunch of new packages
 
 apt-get install build-essential module-assistant linux-headers-4.9.0-3-amd64 gitk chromium cifs-utils openjdk-8-jre openjdk-8-jdk gdb gdb-multiarch linux-perf valgrind iperf bc libncurses5-dev automake libtool bison flex texinfo gawk curl cvs libexpat1-dev python-dev subversion gcj-jdk gperf help2man
 
-This grabs the local build tools and system headers, gitk and chrome (cause I like them), tools so I can mount my NAS java stuff at the right version for eclipse (java 8 ) gdb with multiarch (setting up for cross platform debugging) and some usefull tools (perf, valgrind and iperf) bc (used by the Raspbian build scripts) libncurses5-dev automake libtool bison flex texinfo gawk curl cvs libexpat1-dev python-dev subversion gcj-jdk gperf help2man are used by cross compiler tool build chains (crosstool-ng)
+This grabs the local build tools and system headers, gitk and chrome (cause I like them), tools so I can mount my NAS java stuff at the right version for eclipse (java 8 ) gdb with multiarch (setting up for cross platform debugging) and some useful tools (perf, valgrind and iperf) bc (used by the Raspbian build scripts) libncurses5-dev automake libtool bison flex texinfo gawk curl cvs libexpat1-dev python-dev subversion gcj-jdk gperf help2man are used by cross compiler tool build chains (crosstool-ng)
 
 create a .profile in your ~/ directory if its not already there and then add in
 
@@ -28,7 +28,18 @@ fi
 
 at the end of your bash_profile and .xsessionrc
 
-this ensures that you can add path changes and environement variables into one place that will be picked up by both your bash shells and eclipse if you start it from a short cur (or anything else started from the GUI)
+this ensures that you can add path changes and environment variables into one place that will be picked up by both your bash shells and eclipse if you start it from a short cur (or anything else started from the GUI)
+
+To get your NAS mounting the quick and dirty way you need to edit /etc/fstab and add
+
+//MyNAS/MyNasMountPoint /media/MyNas/MyNasMountpoint cifs credentials=/home/MyDebianHomeDirectory/.smbcr
+edentials
+
+and then put my credentials in my home directory in the smbcredentials file
+
+username=MyNASUserName
+password=MyNASUserNamePassword
+
 
 
 
