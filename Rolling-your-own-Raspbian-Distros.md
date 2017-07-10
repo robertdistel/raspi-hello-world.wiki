@@ -5,17 +5,17 @@ There are two parts to this - depending on what your desired outcome is. You may
 
 You will need the cross compilation build chain - the easiest way is to download the Raspbian cross compilation chain
 
-git clone https://github.com/raspberrypi/tools
+* git clone https://github.com/raspberrypi/tools
 
 and kernel source tree 
 
-git clone --depth=1 https://github.com/raspberrypi/linux
+* git clone --depth=1 https://github.com/raspberrypi/linux
 
 You will need to path the cross compiler before building. The latest cross compiler (and the one that matches the target compiler for Raspbian 8.0) is tools/arm-bcm2708/arm-rpi-4.9.3-linux-gnueabihf/bin. Add that to your path - either edit your .profile by adding in
 
-if [ -d "$HOME/git/tools/arm-bcm2708/arm-rpi-4.9.3-linux-gnueabihf/bin" ] ; then
-	export PATH=$PATH:$HOME/git/tools/arm-rpi-4.9.3-linux-gnueabihf/bin
-fi
+* if [ -d "$HOME/git/tools/arm-bcm2708/arm-rpi-4.9.3-linux-gnueabihf/bin" ] ; then
+* 	export PATH=$PATH:$HOME/git/tools/arm-rpi-4.9.3-linux-gnueabihf/bin
+* fi
 
 or just export it in your own shell
 
