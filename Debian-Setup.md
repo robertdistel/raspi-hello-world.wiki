@@ -22,9 +22,9 @@ This grabs the local build tools and system headers, gitk and chrome (cause I li
 
 Create a .profile in your ~/ directory if its not already there and then add in
 
-if [ -f ~/.profile ]; then
-     . ~/.profile
-fi
+* if [ -f ~/.profile ]; then
+*      . ~/.profile
+* fi
 
 at the end of your bash_profile and .xsessionrc
 
@@ -37,8 +37,8 @@ edentials
 
 and then put my credentials in my home directory in the smbcredentials file
 
-username=MyNASUserName
-password=MyNASUserNamePassword
+* username=MyNASUserName
+* password=MyNASUserNamePassword
 
 Not the most elegant method, but it gets the job done.
 
