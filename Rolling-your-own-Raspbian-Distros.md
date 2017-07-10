@@ -21,8 +21,8 @@ or just export it in your own shell
 
 To build the kernel, cd into the linux repository (which is just a linux kernel source tree) and
 
-make ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf- bcm2709_defconfig
-make -j6 ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf- zImage modules dtbs
+* make ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf- bcm2709_defconfig
+* make -j6 ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf- zImage modules dtbs
 
 The config (bcm2709_defconfig) is correct for a BCM2836 and BCM2837 equipped RasPi which use the 2709 ARM core. If you are using an older pi (or a pi 0) equipped with a BCM2835 you need a different setup - bcm2835_defconfig  i think...
 
@@ -30,28 +30,28 @@ You now need to install the modules and images you have installed, you could do 
 
 From the linux directory, assuming your sdcard is mounted as /dev/sdb...
 
-mkdir mnt/fat32
-mkdir mnt/ext4
-sudo mount /dev/sdb1 mnt/fat32
-sudo mount /dev/sdb2 mnt/ext4
-sudo make ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf- INSTALL_MOD_PATH=mnt/ext4 modules_install
-sudo cp mnt/fat32/kernel7.img mnt/fat32/kernel7-backup.img
-sudo cp arch/arm/boot/zImage mnt/fat32/kernel7.img
-sudo cp arch/arm/boot/dts/*.dtb mnt/fat32/
-sudo cp arch/arm/boot/dts/overlays/*.dtb* mnt/fat32/overlays/
-sudo cp arch/arm/boot/dts/overlays/README mnt/fat32/overlays/
-sudo umount mnt/fat32
-sudo umount mnt/ext4
+* mkdir mnt/fat32
+* mkdir mnt/ext4
+* sudo mount /dev/sdb1 mnt/fat32
+* sudo mount /dev/sdb2 mnt/ext4
+* sudo make ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf- INSTALL_MOD_PATH=mnt/ext4 modules_install
+* sudo cp mnt/fat32/kernel7.img mnt/fat32/kernel7-backup.img
+* sudo cp arch/arm/boot/zImage mnt/fat32/kernel7.img
+* sudo cp arch/arm/boot/dts/*.dtb mnt/fat32/
+* sudo cp arch/arm/boot/dts/overlays/*.dtb* mnt/fat32/overlays/
+* sudo cp arch/arm/boot/dts/overlays/README mnt/fat32/overlays/
+* sudo umount mnt/fat32
+* sudo umount mnt/ext4
 
 The other activity is to make your own raspbian based distribution. Raspbian is built from Debian sources with some additional patches. The easiest way is to modify the raspbian distro build tool to add your own stuff in.
 
 Grab the build tool
-git clone https://github.com/RPi-Distro/pi-gen.git
+* git clone https://github.com/RPi-Distro/pi-gen.git
 
 and go to the root directory 
 
-export IMAGE_NAME='my-funny-name-for-my-build'
-./build.sh
+* export IMAGE_NAME='my-funny-name-for-my-build'
+* ./build.sh
 
 it builds root filesystems using pre-built raspian packages sourced from
 http://mirrordirector.raspbian.org/raspbian/
