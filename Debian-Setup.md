@@ -32,8 +32,7 @@ this ensures that you can add path changes and environment variables into one pl
 
 To get your NAS mounting the quick and dirty way you need to edit /etc/fstab and add
 
-//MyNAS/MyNasMountPoint /media/MyNas/MyNasMountpoint cifs credentials=/home/MyDebianHomeDirectory/.smbcr
-edentials
+* //MyNAS/MyNasMountPoint /media/MyNas/MyNasMountpoint cifs credentials=/home/MyDebianHomeDirectory/.smbcredentials
 
 and then put my credentials in my home directory in the smbcredentials file
 
