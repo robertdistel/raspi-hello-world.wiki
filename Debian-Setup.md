@@ -23,7 +23,7 @@ This grabs the local build tools and system headers, gitk and chrome (cause I li
 Create a .profile in your ~/ directory if its not already there and then add in
 
 * if [ -f ~/.profile ]; then
-*      . ~/.profile
+*  . ~/.profile
 * fi
 
 at the end of your bash_profile and .xsessionrc
