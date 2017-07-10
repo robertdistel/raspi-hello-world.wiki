@@ -6,7 +6,7 @@ The purpose of this environment is to perform IDE hosted cross-platform developm
 
 Firstly we need a (large) bunch of packages - and banging in and out of root is annoying
 
-Step one - set up sudo. If you created a root account when you set stretch up you wont have a working sudo
+Set up sudo. If you created a root account when you set stretch up you wont have a working sudo
 
 su - 
 apt-get install sudo
