@@ -101,12 +101,14 @@ so that you have a debugger that understands ARM rather than x86-64....
 
 Note that you will need to do something similar for just plain running sdtool, ie. set up a run configuration, set up a download directory and select your ssh transport and define the command line.
 
-# Debugging
+## Debugging
 
-You should have seen the program fail with some kind of permission denied error message. Running the program in the debugger we find that we cant open the /dev/mmblck0. The pi user is not a member of the disk group and consequently we cant open the device. So we simply go 
+You should have seen the program fail with some kind of permission denied error message. Running the program in the debugger we find that we cant open the /dev/mmblck0. The pi user is not a member of the disk group and consequently we can't open the device. So we simply go 
 * adduser pi disk
 
-and start a new shell instance on the pi (so that the new group membership is used). That should fix it
+and start a new shell instance on the pi (so that the new group membership is used). That should fix it.
+
+## Linux root and CAP_SYS capers
 
 Nope. Oops - Operation Not Permitted - huh, whats this? Some more debugging leads to an ioctl call failing with EPERM, Operation Not Permitted. We have group membership and if we test as root sdtool works just fine, so whats going on.
 
