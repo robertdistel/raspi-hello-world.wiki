@@ -101,7 +101,7 @@ so that you have a debugger that understands ARM rather than x86-64....
 
 Note that you will need to do something similar for just plain running sdtool, ie. set up a run configuration, set up a download directory and select your ssh transport and define the command line.
 
-#Debugging
+# Debugging
 
 You should have seen the program fail with some kind of permission denied error message. Running the program in the debugger we find that we cant open the /dev/mmblck0. The pi user is not a member of the disk group and consequently we cant open the device. So we simply go 
 * adduser pi disk
