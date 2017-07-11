@@ -112,7 +112,7 @@ and start a new shell instance on the pi (so that the new group membership is us
 
 Nope. Oops - Operation Not Permitted - huh, whats this? Some more debugging leads to an ioctl call failing with EPERM, Operation Not Permitted. We have group membership and if we test as root sdtool works just fine, so whats going on.
 
-Checking through kernel source we find two places that generate EPERM in the sdcard drivers, both in drivers/mmc/card/block.c on a  testthat looks like
+Checking through kernel source we find two places that generate EPERM in the sdcard drivers, both in drivers/mmc/card/block.c on a  test that looks like
 
 `if ((!capable(CAP_SYS_RAWIO)) || (bdev != bdev->bd_contains))`
 		`return -EPERM;`
