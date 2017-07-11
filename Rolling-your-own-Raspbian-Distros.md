@@ -43,7 +43,7 @@ From the linux directory, assuming your sdcard is mounted as /dev/sdb...
 * sudo umount mnt/fat32
 * sudo umount mnt/ext4
 
-##Building A Distribution
+## Building A Distribution
 The other activity is to make your own raspbian based distribution. Raspbian is built from Debian sources with some additional patches. The easiest way is to modify the raspbian distro build tool to add your own stuff in.
 
 Grab the build tool
