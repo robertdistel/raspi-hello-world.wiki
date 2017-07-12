@@ -5,7 +5,7 @@ There are a number of reasons:
 2. The self hosted compiler environment on a Pi is painfully slow - mainly because the sd-card has the speed of an asthmatic snail, but a 900Mhz quad core 32 bit ARM aint going to cut it versus my cluster of build servers. Cross compilation (and distcc on top of it) makes it painless to build big projects and images from source each time.
 3. The versions in the tool repository and in the Raspbian repo tend to get out of date, not being dependent on the vagaries of release cycles. Furthermore it means I can keep the versions the same of critical components on my build development box and the rapberry pi, speeding up and simplifying debugging
 
-So lets start cross compiling. 
+## So lets start cross compiling. 
 
 Out of the box the Raspbian distro provides a native version of gcc4.9.x with a cross compiled tool chain in the tools repo (you gotta use the arm-bcm2708/arm-rpi-4.9.3-linux-gnueabihf/ directory tools - which is not what most of the web will tell you. But what if you want to use a more modern compiler, say gcc6.3 like stretch uses.
 
