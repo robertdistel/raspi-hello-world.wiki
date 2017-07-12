@@ -5,7 +5,7 @@ There are a number of reasons:
 2. The self hosted compiler environment on a Pi is painfully slow - mainly because the sd-card has the speed of an asthmatic snail, but a 900Mhz quad core 32 bit ARM aint going to cut it versus my cluster of build servers. Cross compilation (and distcc on top of it) makes it painless to build big projects and images from source each time.
 3. The versions in the tool repository and in the Raspbian repo tend to get out of date, not being dependent on the vagaries of release cycles. Furthermore it means I can keep the versions the same of critical components on my build development box and the rapberry pi, speeding up and simplifying debugging
 
-So lets start cross compiling. 
+## So lets start cross compiling. 
 
 Out of the box the Raspbian distro provides a native version of gcc4.9.x with a cross compiled tool chain in the tools repo (you gotta use the arm-bcm2708/arm-rpi-4.9.3-linux-gnueabihf/ directory tools - which is not what most of the web will tell you. But what if you want to use a more modern compiler, say gcc6.3 like stretch uses.
 
@@ -13,27 +13,30 @@ The best/easiest/quickest way is to use the crosstool-ng kit, which is really aw
 
 Get the latest crosstool source.
 `wget http://crosstool-ng.org/download/crosstool-ng/crosstool-ng-1.23.0.tar.bz2`
+
 `tar xjf crosstool-ng-1.23.0.tar.bz2 `
 
 Just do the quick and dirty build method - it wont actually "install" crosstool,  just build it all in the crosstool directory
 
 `cd crosstool-ng-1.23.0/`
+
 `./configure --enable-local`
+
 `make`
 
 make a directory for downloaded src to go into - crosstools will cache stuff here if it exists
-mkdir ~/src
+`mkdir ~/src`
 
 
 Find the list of example cross compilation examples
-./ct-ng list-samples
+`./ct-ng list-samples`
 
 Initalise your build configuration with the armv6 compiler chain
-./ct-ng armv6-rpi-linux-gnueabi
+`./ct-ng armv6-rpi-linux-gnueabi`
 
 You can tailor your configuration using a menuconfig-like GUI
 
-./ct-ng menuconfig 
+`./ct-ng menuconfig `
 
 For the correct ARMv6 support we need to do a little alteration.
 
@@ -45,6 +48,7 @@ Save the configuration
 
 and start buidling
 ./ct-ng build
+
 
 by default the output goes to ~/x-tools/
 
