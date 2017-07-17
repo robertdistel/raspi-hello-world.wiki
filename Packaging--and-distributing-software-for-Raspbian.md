@@ -8,15 +8,21 @@ We need to do three things:
 
 ## Using a Drobo5N as a repository server
 
-Rather than set up (yet another) piece of hardware in the office I decided to use the NAS as the web server. It doesn't have to be publicly available, it just needs to serve up the repository on the internal AKA safe network. The NAS is a Drobo5N which packs a lot of functionality into a very small box, holding 10TB of NAS storage in the size of a shoe box. It turned out to be surprisingly easy to do but very badly documented, and there are a number of gotcha's along the way.
+Rather than set up (yet another) piece of hardware in the office I decided to use the NAS as the web server. It doesn't have to be publicly available, it just needs to serve up the repository on the internal AKA safe network. The NAS is a Drobo5N which packs a lot of functionality into a very small box, holding 10TB of NAS storage in the size of a shoe box. It turned out to be surprisingly easy to turn the NAS into a small web server but very badly documented, and there are a number of gotcha's along the way.
 
-Firstly you will need to install Dropbear and enable Apache through the Drobo Dashboard in the Drobo Applications section. Dropbear is a lightweight ssh server, I have no idea how its meant to be configured, but it seems to support logging in though the Drobo admin account. ie. although you may have multiple SAMBA accounts configured, only the admin account will actually work. 
-It appears to be a more or less normal default configuration that is bound to port 8080. There is abunch of drobo framework shell scripts that seems to set this port, and the apache service is used to deliver other drobo functions, so you cant really fiddle with the configuration like a default apache install. 
-From ssh the path to the apache web directory is
+Firstly you will need to enable Apache through the Drobo Dashboard in the Drobo Applications section. It may be helpfull to install Dropbear as well, but not required. Dropbear is a lightweight ssh server, I have no idea how its meant to be configured, but it seems to support logging in though the Drobo admin account. ie. although you may have multiple SAMBA accounts configured, only the admin account will actually work. 
+Apache appears to be a more or less normal default configuration (with all the security problems that entails) that is bound to port 8080. There are a bunch of drobo framework shell scripts that seems to set this port, and the apache service is used to deliver other drobo functionality, so you cant really fiddle with the configuration like a default apache install. 
+
+Asing ssh 
+`ssh Admin@Drobo5n`
+
+the path to the apache web directory is
 
 `/mnt/DroboFS/Shares/DroboApps/apache/www`
 
-but this can also be accessed as a samba mount point, Drobo5N is my alias in my /etc/hosts file for the NAS
+with all subdirectories owned by root. ewh.
+
+Fortunately this can also be accessed as a samba mount point. Drobo5N is my alias in my /etc/hosts file for the NAS
 
 `//Drobo5N/DroboApps/`
 
@@ -24,11 +30,12 @@ at
 
 `apache/www`
 
-You will need to login as the Drobo Admin user to get access to these locations
+You will need to login as the Drobo Admin user to get access to these locations. smbd on the drobo runs as root (ewh) and when logged in as Admin you have complete abilty to write all over the apache install via samba. Its a good thing this box isnt connected to the internet, I don't think it would last a minute....
 
+From my Debian development box I can go
 `mount -t cifs //Drobo5N/DroboApps /media/drobo5n/DroboApps -o credentials=~/.smbcredentials,sec=ntlm,uid=myuid,forceuid,gid=mygid,forcegid`
 
-or add to fstab as
+or add an entry into fstab
 
 `//Drobo5N/DroboApps /media/drobo5n/DroboApps cifs credentials=~/.smbcredentials,sec=ntlm,uid=myuid,forceuid,gid=mygid,forcegid`
 
