@@ -13,23 +13,23 @@ Rather than set up (yet another) piece of hardware in the office I decided to us
 Firstly you will need to install Dropbear and enable Apache through the Drobo Dashboard in the Drobo Applications section. Dropbear is a lightweight ssh server, I have no idea how its meant to be configured, but it seems to support logging in though the Drobo admin account. ie. although you may have multiple SAMBA accounts configured, only the admin account will actually work. 
 It appears to be a more or less normal default configuration that is bound to port 8080. There is abunch of drobo framework shell scripts that seems to set this port, and the apache service is used to deliver other drobo functions, so you cant really fiddle with the configuration like a default apache install. 
 From ssh the path to the apache web directory is
-/mnt/DroboFS/Shares/DroboApps/apache/www
+`/mnt/DroboFS/Shares/DroboApps/apache/www`
 but this can also be accessed as a samba mount point, Drobo5N is my alias in my /etc/hosts file for the NAS
-//Drobo5N/DroboApps/
+`//Drobo5N/DroboApps/`
 at 
-apache/www
+`apache/www`
 
 You will need to login as the Drobo Admin user to get access to these locations
 
-mount -t cifs //Drobo5N/DroboApps /media/drobo5n/DroboApps -o credentials=~/.smbcredentials,sec=ntlm,uid=myuid,forceuid,gid=mygid,forcegid
+`mount -t cifs //Drobo5N/DroboApps /media/drobo5n/DroboApps -o credentials=~/.smbcredentials,sec=ntlm,uid=myuid,forceuid,gid=mygid,forcegid`
 
 or add to fstab as
-//Drobo5N/DroboApps /media/drobo5n/DroboApps cifs credentials=~/.smbcredentials,sec=ntlm,uid=myuid,forceuid,gid=mygid,forcegid
+`//Drobo5N/DroboApps /media/drobo5n/DroboApps cifs credentials=~/.smbcredentials,sec=ntlm,uid=myuid,forceuid,gid=mygid,forcegid`
 
 note the forceuid, forcegid lines - this lets you operate on the drobo directories as yourself, rather than having to be root...
 
 
-making the package - quick and dirty
+## making the package - quick and dirty method
 
 this builds boost from the boost install directory
 
