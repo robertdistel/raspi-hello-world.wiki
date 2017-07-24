@@ -13,7 +13,7 @@ Rather than set up (yet another) piece of hardware in the office I decided to us
 Firstly you will need to enable Apache through the Drobo Dashboard in the Drobo Applications section. It may be helpfull to install Dropbear as well, but it's not required. Dropbear is a lightweight ssh server, I have no idea how its meant to be configured, but it seems to support logging in though the Drobo admin account. ie. although you may have multiple SAMBA accounts configured, only the admin account will actually work. 
 Apache appears to be a more or less normal default configuration (with all the security problems that entails) that is bound to port 8080. There are a bunch of drobo framework shell scripts that seems to set this port, and the apache service is used to deliver other drobo functionality, so you cant really fiddle with the configuration like a default apache install. 
 
-U``sing ssh 
+Using ssh 
 `ssh Admin@Drobo5n`
 
 the path to the apache web directory is
