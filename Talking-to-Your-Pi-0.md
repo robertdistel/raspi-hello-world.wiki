@@ -29,14 +29,16 @@ This loads the usb gadget driver with the rest of its dependent stack dwc2.ko an
 
 3. The final phase is loading a class driver that performs the required functionality, ie. acts as an interface to the file system, look like s serial port or a virtual ethernet interface. The various supported classdrivers are provided as gadget moduels with a g_, ie. g_serial, g_ether. To make the pi0 look like its at the end of hosts USB port as an IP address we use the g_ether driver.
 `echo "g_ether" > /usr/lib/modules-load.d/g_ether.conf`
-Most OS's will recognise the ethernet gadget and load the RNDIS stack on the host side talk to it. But as with all IP related configuration there is still some pain to follow.
-The Pi0 has the zeroconf protocol enabled by default, and when a new ethernet interface appears it will allocate a link local address (ip4 and ip6) and advertise itself with mDNS. This is all performed using the avahi daemon. The difficulties start with your host (and maybe your virtualisation provider). In order for IP to work you must
+Most OS's will recognise the ethernet gadget and load the RNDIS stack on the host side talk to it. 
+
+4. Set up a resolvable name and assign an IP address. As with all IP related configuration there is still some pain to follow. The Pi0 has the zeroconf protocol enabled by default, and when a new ethernet interface appears it will allocate a link local address (ip4 and ip6) and advertise itself with mDNS. This is all performed using the avahi daemon. The difficulties start with your host (and maybe your virtualisation provider). In order for IP to work you must
 * Be able to see the interface - check to see if a new interface has shown up with 
 `ip addr sh`
 * Be able to configure that interface to get an ip address. The easiest way is to configure it to use link level addressing - in Debian Stretch use the network connections editor to configure the USB ethernet connection. On the ethernet tab set the device (copy and paste from ip addr sh - you want the new device). Set the IP4 and IP6 address mode to link layer only. 
-* Be able to resolve the name of your pi. The avahi daemon should provide this automatically, when the usb interface comes up mDNS will detect the new device
+* Be able to resolve the name of your pi. The avahi daemon should provide this automatically, when the usb interface comes up mDNS will detect the new device.
+* Be able to route the IP address assigned to the Pi through your host and to your external firewall aka hosts default route.
 
 What actually goes wrong. 
-1. You must make sure the VM actually sees the device being plugged in - it may not always enumerate as the same device depending on your virtualisation stack, under virtual box it may occasionally look like a different device on the usbtree. You can find out if it has been seen by your host using lsusb. If it has loaded the rndis modules may not have loaded, use lsmod to find out.
-2. Even it is there both the device name and the mac address change. If it is present prior to booting - ie. you are running a vm and the device is left plugged into your vm host, the name changes slightly from the name that it gets if it is hotplugged
- enp0s12u2s1
+1. You must make sure the VM actually sees the device being plugged in - it may not always enumerate as the same device depending on your virtualisation stack, under virtual box it may occasionally look like a different device on the usbtree. (typically if you unplug and plug rapidly - sometimes it leads to virtual box crashing if its feeling flakey) You can find out if it has been seen by your host using lsusb. If it has loaded the rndis modules may not have loaded, use lsmod to find out.
+2. Even it is there both the device name and the mac address change. If it is present prior to booting - ie. you are running a vm and the device is left plugged into your vm host, the name changes slightly from the name that it gets if it is hotplugged. The device is named enp0s12u2i1 if the device is present in the pre-boot environment versus enp0s12u2 if it was just plugged in after boot. For extra fun the default behavior in the RNDIS gadget driver is to assign random mac addresses - so you cannot configure the host using the MAC address. ie. you CANNOT configure correct operation for a device that may be plugged in before or after booting - it just doesn't work in Debian Stretch out of the box.
+We can fix this if we could hard allocate the MAC addresses
