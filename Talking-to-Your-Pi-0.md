@@ -38,7 +38,33 @@ Most OS's will recognise the ethernet gadget and load the RNDIS stack on the hos
 * Be able to resolve the name of your pi. The avahi daemon should provide this automatically, when the usb interface comes up mDNS will detect the new device.
 * Be able to route the IP address assigned to the Pi through your host and to your external firewall aka hosts default route.
 
-## What actually goes wrong. 
+### What actually goes wrong. 
 1. You must make sure the VM actually sees the device being plugged in - it may not always enumerate as the same device depending on your virtualisation stack, under virtual box it may occasionally look like a different device on the usbtree. (typically if you unplug and plug rapidly - sometimes it leads to virtual box crashing if its feeling flaky) You can find out if it has been seen by your host using lsusb. If it has loaded the rndis modules may not have loaded, use lsmod to find out.
 2. Even it is there both the device name and the mac address change. If it is present prior to booting - ie. you are running a vm and the device is left plugged into your vm host, the name changes slightly from the name that it gets if it is hotplugged. The device is named enp0s12u2i1 if the device is present in the pre-boot environment versus enp0s12u2 if it was just plugged in after boot. (actually its even weirder - it may be due to the device flicking between host and gadget configuration when the USB plug is pulled versus when the connection to the VM is enabled and disabled). For extra fun the default behavior in the RNDIS gadget driver is to assign random mac addresses - so you cannot configure the host using the MAC address. ie. you CANNOT configure correct operation for a device that may be plugged in before or after booting - it just doesn't work in Debian Stretch out of the box.
 3. Assuming you get a stable configuration and MAC address you still need to get an IP address into the Pi0 that can be routed by the external equipment. This could be via static configuration (yuk!), link-layer IP (ok, ish if everyone uses it), or via DHCP (at least consistent with other equipment). All of these could work with various levels of pain. In theory the host can act as a bridge between the usb interface and its ethernet interface to the "rest of the world". This would allow the Pi0 to be a first class citizen of the hosts network - all other pieces of equipment could see it, mDNS/avahi would "just work" and the ip address could be handed out through DHCP, and I could just look at the leases on my router. This would be great, if it worked. Unfortunately there are a number of weirdnesses with the bridge configuration on Debian - and I could not chase them down to make this work... sigh. The second attempt uses link layer addressing and avahi. This sorta works, letting you access your pi from the debian host, but this doesn't allow traffic to be forwarded through the host, making it impossible to update the Pi or really do anything useful beyond using ssh from the debian box. The third method uses the cryptically named option in the network settings gui tool called "shared to other computers". What on earth does this mean, and no help options to explain... cryptic much! This setting does a whole bunch of stuff auto-magically. It creates a DHCP server and dynamic NAT configuration attached to the interface. It defines a new IP address range and allocates the interface an address from that range. In effect its acting like a NATted firewall to anything hanging off the interface. Now when the Pi fires up it gets handed an IP address from your host, with appropriate default routes and DNS server addresses. I can access the internet through the NAT firewall on the Pi - doing updates and all that good stuff. I can ssh to the pi and access other boxes on the local network. The bad news is that all the usual NAT problems are present, mDNS doesn't work so the Pi cant be discovered and I cant log into it from anything other than the host. I went with this - its not as transparent as bridging but it worked simply using the available configuration tools.
+### Making It Work
+To get the same MAC address we need to make sure g_ether initializes with something constant and sane. Setting options for module loading is the job of /etc/modprobe.d. If its a constant value then you can set an options entry, but I wanted to have the MAC address initialised by the serial number of the Pi0. I add two files to the raspberry pi file system. 
+
+1. Create /etc/modprobe.d/g_ether.conf
+`install g_ether /etc/modprobe.d/g_ether.sh`
+
+2. Create /etc/modprobe.d/g_ether.sh
+`#!/bin/bash`
+`host_addr=$(/bin/sed "s/.*\(..\)\(..\)\(..\)\(..\)\(...\)/02:\1:\2:\3:\4:\5/" /proc/device-tree/serial-number)`
+`dev_addr=$(/bin/sed "s/.*\(..\)\(..\)\(..\)\(..\)\(...\)/06:\1:\2:\3:\4:\5/" /proc/device-tree/serial-number)`
+`/sbin/modprobe --ignore-install g_ether host_addr=$host_addr dev_addr=$dev_addr`
+
+and then make sure its executable
+
+`chmod a+x /etc/modprobe.d/g_ether.sh`
+
+This grabs the serial number from the device tree, and uses sed to format it and generate two max addresses (a weirdness of the USB ethernet implementation). Finally we do the modprobe, forcing the two parameters in. The g_ether.conf file is used by modprobe (it only pays attention to .conf files) and basically just calls the shell script to install the driver, scanning and configuring the module.
+
+Now that we have a consistent MAC address set we can configure the debian host. Previously you could do the following steps (perhaps so that you could log in) but every time you reboot the Pi0 it would stop working as the MAC addresses change.
+
+use the 
+
+Applications->Settings->Network Connections tool. Create a new ethernet device. On the Ethernet tab select the device (you can check this out with ip addr sh as you plug and unplug the pi - see the address that appears and disappears) and edit the entry, removing the device name and leaving ONLY the mac address (remove the brackets too). Next go to the IPv4 Settings tab and for the method select "Shared to other computers" which goes through and sets up the magic required to give the Pi and address, forwarding and masquerading.
+ 
+
+
