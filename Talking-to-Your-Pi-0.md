@@ -63,6 +63,17 @@ and then make sure its executable
 This grabs the serial number from the device tree, and uses sed to format it and generate two max addresses (a weirdness of the USB ethernet implementation). Finally we do the modprobe, forcing the two parameters in. The g_ether.conf file is used by modprobe (it only pays attention to .conf files) and basically just calls the shell script to install the driver, scanning and configuring the module.
 
 Now that we have a consistent MAC address set we can configure the debian host. Previously you could do the following steps (perhaps so that you could log in) but every time you reboot the Pi0 it would stop working as the MAC addresses change. Use the Applications->Settings->Network Connections tool. Create a new ethernet device. On the Ethernet tab select the device (you can check this out with ip addr sh as you plug and unplug the pi - see the address that appears and disappears) and edit the entry, removing the device name and leaving ONLY the mac address (remove the brackets too). Next go to the IPv4 Settings tab and for the method select "Shared to other computers" which goes through and sets up the magic required to give the Pi and address, forwarding and masquerading.
+
+## What about name resolution.
+After all this work we should have name resolution taking place, using mDNS provided by avahi. This will allow us to resolve names like raspi.local to the ip address of the pi0 hanging off the USB port. But, if you are anything like me you have a love/hate relationship with avahi and for completely unknowable reasons it stops (and starts !!) working. I strongly suggest you install avahi-utils on both your pi and your host
+
+`apt-get install avahi-utils`
+
+and make liberal use of 
+
+`avahi-browse --all -r -t | less`
+
+to find out what avahi thinks is going on. sometimes much pain is caused by avahi not aging out a cache entry while you are messing around with interfaces, configurations and port mappings. By browsing the avahi database you can get a complete look at everything it has found so far, what its called, what it is and where, including which interface. You may notice that you see the same entity on different interfaces, this can cause avahi some grief as to which mapping it actually uses. If an old mapping has not aged out it may continue to use it even if it has seen the same entry on another interface.
  
 
 
