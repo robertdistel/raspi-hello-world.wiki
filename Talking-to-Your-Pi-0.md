@@ -46,9 +46,11 @@ Most OS's will recognise the ethernet gadget and load the RNDIS stack on the hos
 To get the same MAC address we need to make sure g_ether initializes with something constant and sane. Setting options for module loading is the job of /etc/modprobe.d. If its a constant value then you can set an options entry, but I wanted to have the MAC address initialised by the serial number of the Pi0. I add two files to the raspberry pi file system. 
 
 1. Create /etc/modprobe.d/g_ether.conf
+
 `install g_ether /etc/modprobe.d/g_ether.sh`
 
 2. Create /etc/modprobe.d/g_ether.sh
+
 `#!/bin/bash`
 `host_addr=$(/bin/sed "s/.*\(..\)\(..\)\(..\)\(..\)\(...\)/02:\1:\2:\3:\4:\5/" /proc/device-tree/serial-number)`
 `dev_addr=$(/bin/sed "s/.*\(..\)\(..\)\(..\)\(..\)\(...\)/06:\1:\2:\3:\4:\5/" /proc/device-tree/serial-number)`
@@ -60,11 +62,7 @@ and then make sure its executable
 
 This grabs the serial number from the device tree, and uses sed to format it and generate two max addresses (a weirdness of the USB ethernet implementation). Finally we do the modprobe, forcing the two parameters in. The g_ether.conf file is used by modprobe (it only pays attention to .conf files) and basically just calls the shell script to install the driver, scanning and configuring the module.
 
-Now that we have a consistent MAC address set we can configure the debian host. Previously you could do the following steps (perhaps so that you could log in) but every time you reboot the Pi0 it would stop working as the MAC addresses change.
-
-use the 
-
-Applications->Settings->Network Connections tool. Create a new ethernet device. On the Ethernet tab select the device (you can check this out with ip addr sh as you plug and unplug the pi - see the address that appears and disappears) and edit the entry, removing the device name and leaving ONLY the mac address (remove the brackets too). Next go to the IPv4 Settings tab and for the method select "Shared to other computers" which goes through and sets up the magic required to give the Pi and address, forwarding and masquerading.
+Now that we have a consistent MAC address set we can configure the debian host. Previously you could do the following steps (perhaps so that you could log in) but every time you reboot the Pi0 it would stop working as the MAC addresses change. Use the Applications->Settings->Network Connections tool. Create a new ethernet device. On the Ethernet tab select the device (you can check this out with ip addr sh as you plug and unplug the pi - see the address that appears and disappears) and edit the entry, removing the device name and leaving ONLY the mac address (remove the brackets too). Next go to the IPv4 Settings tab and for the method select "Shared to other computers" which goes through and sets up the magic required to give the Pi and address, forwarding and masquerading.
  
 
 
