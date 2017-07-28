@@ -22,10 +22,28 @@ We also need an appropriate class driver (in USB.org terminology) that implement
 `dtoverlay=dwc2`
 at the end of the config.txt file to force the loading of the dwc2 overlay - this enables the USB interface hardware into an OTG supportable mode.
 
-2. We still need a driver to support the hardware, the overlay has the hardware in the correct state, but nothing is going to happen until the module is loaded as well. The kernel has a standard way of parsing "cmd line" arguments for booting. You can add `modules-load=dwc2,g_ether` on the command line after rootwait in /boot/cmdline.txt. The modules-load= is a method provided by systemd-modules-load.service - hence launched by system d after the start of the kernel. The usual way of configuring this is by adding an entry under `/usr/lib/modules-load.d/*.conf` ,
-The neatest way to do this is by adding individual entries under modules-load.d so that it is easy to configure them on or off by overriding them in /etc/modules-load.d/ 
+2. We still need a driver to support the hardware, the overlay has the hardware in the correct state, but nothing is going to happen until the module is loaded as well. The kernel has a standard way of parsing "cmd line" arguments for booting. You can add `modules-load=dwc2,g_ether` on the command line after rootwait in /boot/cmdline.txt. The modules-load= is a method provided by systemd-modules-load.service - hence launched by system d after the start of the kernel. The usual way of configuring this is by adding an entry under `/usr/lib/modules-load.d/*.conf`. The neatest way to do this is by adding individual entries under modules-load.d so that it is easy to configure them on or off by overriding them in /etc/modules-load.d/ 
 `echo "dwc2" > /usr/lib/modules-load.d/dwc2.conf`
-This loads the usb gadget driver with the rest of its dependent stack dwc2.ko and friends. Helpfully named the same as dwc2.dto, the device tree overlay file which has nothing to do with it.
+This loads the usb gadget driver with the rest of its dependent stack dwc2.ko and friends. Helpfully named the same as dwc2.dto, the device tree overlay file which has nothing to do with it. An even simpler way is to do absolutely nothing. Despite examples on the web there is actually no need to do anything if your system has been built correctly. In arch/arm/boot/dts/overlays/dwc2-overlay.dts - the source for the actual dwc overlay is the section
+
+`		dwc2_usb: __overlay__ {`
+			`compatible = "brcm,bcm2835-usb";`
+
+which is used to define the hardware. If we look at the `/sys/devices/platform/soc ` we can see all the devices that were detected and loaded by the device tree and presented to the kernel. Look for the file called modalias. That is the string used to lookup the appropriate module, used by /lib/modules/4.9..../modules.alias. Look at the usb directory under the soc directory - you will find a modalias file. The string in that file is matched against the strings in modules.alias until a match is found (includes wildcard matches). So the process goes like
+* The DWC2 overlay is loaded by configuration.
+* The compatible = "brcm,bcm2835-usb" line is used by the device-tree implementation to populate the /sys/devices/platform ... entry. The entire structure is defined by the loaded device-tree structure after applying all the overlays.
+* The modalias entries in /sys/devices/platform/... are scanned on boot, and used to lookup the correct modules to load by checking the module.alias file for your kernel version. 
+
+`cat /sys/devices/platform/soc/20980000.usb/modalias`
+`**of:NusbT<NULL>Cbrcm,bcm2835-usb**`
+
+* If a match is found it is modprobed in, applying all the configurations found in the modprobe.d directories.
+Looking we see
+
+`cat /lib/modules/4.9.35+/moduels.alias`
+`**of:N*T*Cbrcm,bcm2835-usb dwc2**`
+
+an entry that matches (treat * as wildcards) which tells the kernel to modprobe dwc2. Thus automagically loading dwc2 without lifting a finger.
 
 3. The final phase is loading a class driver that performs the required functionality, ie. acts as an interface to the file system, look like s serial port or a virtual ethernet interface. The various supported classdrivers are provided as gadget moduels with a g_, ie. g_serial, g_ether. To make the pi0 look like its at the end of hosts USB port as an IP address we use the g_ether driver.
 `echo "g_ether" > /usr/lib/modules-load.d/g_ether.conf`
@@ -74,6 +92,8 @@ and make liberal use of
 `avahi-browse --all -r -t | less`
 
 to find out what avahi thinks is going on. sometimes much pain is caused by avahi not aging out a cache entry while you are messing around with interfaces, configurations and port mappings. By browsing the avahi database you can get a complete look at everything it has found so far, what its called, what it is and where, including which interface. You may notice that you see the same entity on different interfaces, this can cause avahi some grief as to which mapping it actually uses. If an old mapping has not aged out it may continue to use it even if it has seen the same entry on another interface.
- 
+
+## The long and winding road - a recap.
+As can be seen there is a lot the goes into making your pi actually talk on the network. A lot of functionality is already baked in, and this post captures some of the work done by the myriad of unsung heroes that work on the kernel. But it also highlights that there is very little documentation out there that really tells you what is really going on and why whats suggested actually works. So now you not only have a pi talking to the internet via its USB interface but you have a small idea of all the things that actually have to line up before this happens.
 
 
