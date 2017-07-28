@@ -41,7 +41,7 @@ of:NusbT<NULL>Cbrcm,bcm2835-usb
 Looking we see
 
 `cat /lib/modules/4.9.35+/moduels.alias`
-of:N*T*Cbrcm,bcm2835-usb dwc2
+of:N**T**Cbrcm,bcm2835-usb dwc2
 
 an entry that matches (treat * as wildcards) which tells the kernel to modprobe dwc2. Thus automagically loading dwc2 without lifting a finger.
 
