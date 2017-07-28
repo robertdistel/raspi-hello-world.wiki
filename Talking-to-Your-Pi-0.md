@@ -35,13 +35,13 @@ which is used to define the hardware. If we look at the `/sys/devices/platform/s
 * The modalias entries in /sys/devices/platform/... are scanned on boot, and used to lookup the correct modules to load by checking the module.alias file for your kernel version. 
 
 `cat /sys/devices/platform/soc/20980000.usb/modalias`
-__of:NusbT<NULL>Cbrcm,bcm2835-usb__
+of:NusbT<NULL>Cbrcm,bcm2835-usb
 
 * If a match is found it is modprobed in, applying all the configurations found in the modprobe.d directories.
 Looking we see
 
 `cat /lib/modules/4.9.35+/moduels.alias`
-__of:N*T*Cbrcm,bcm2835-usb dwc2__
+of:N*T*Cbrcm,bcm2835-usb dwc2
 
 an entry that matches (treat * as wildcards) which tells the kernel to modprobe dwc2. Thus automagically loading dwc2 without lifting a finger.
 
