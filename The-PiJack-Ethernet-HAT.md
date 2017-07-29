@@ -14,6 +14,7 @@ Using
 we can see what is happening during the boot, prior to the kernel (or indeed the ARM CPU) starting. This gives us some interesting tidbits 
 
 `01706.298: brfs: File read: /mfs/sd/bcm2708-rpi-b-plus.dtb`
+
 `001706.320: Loading 'bcm2708-rpi-b-plus.dtb' to 0x435198 size 0x3c60`
 
 I am using a Pi0 - but it is identified as a pi-b-plus. Thus it loads the bcm2708-rpi-b-plus base device tree. Hmm.
@@ -21,8 +22,11 @@ Next it detects the HAT overlay - and pulls the overlay information out of the i
 Continuing on it then overrides the SPI speed (because I felt like it)
 
 `001783.084: Loaded HAT overlay`
+
 `001783.100: dtparam: speed=25000000`
+
 `001783.290: dtdebug: Found override speed`
+
 `001783.340: dtdebug:   override speed: cell target spi-max-frequency @ offset 0 `
 
 We see the fix ups in the next block as it patches the device tree.
@@ -31,8 +35,9 @@ We see the fix ups in the next block as it patches the device tree.
 
 Once the kernel starts it treis to load the correct drivers. In enc28j60-overlay.dts we see that the overlay declares
 
-`			eth1: enc28j60@0{`
-				`compatible = "microchip,enc28j60";`
+`eth1: enc28j60@0{`
+
+` compatible = "microchip,enc28j60";`
 
 The device is hooked to the spi port - looking at /sys/devices we see
 
@@ -60,28 +65,46 @@ We can use two tools to probe the PiJack performance - iperf and ethtool
 
 Firstly probing with ethtool we get
 `pi@raspi0:~ $ sudo ethtool eth0`
+
 `Settings for eth0:`
+
 	`Supported ports: [ TP ]`
+
 	`Supported link modes:   10baseT/Half 10baseT/Full `
+
 	`Supported pause frame use: No`
+
 	`Supports auto-negotiation: No`
+
 	`Advertised link modes:  Not reported`
+
 	`Advertised pause frame use: No`
+
 	`Advertised auto-negotiation: No`
+
 	`Speed: 10Mb/s`
+
 	`Duplex: Half`
+
 	`Port: Twisted Pair`
 	`PHYAD: 0`
+
 	`Transceiver: internal`
+
 	`Auto-negotiation: off`
+
 	`MDI-X: Unknown`
+
 	`Current message level: 0x00000036 (54)`
-			       `probe link ifdown ifup`
+
+			       ` probe link ifdown ifup`
 
 Not many suprises other than the duplex mode. Almost nothing is half duplex - my hub supports full so lets turn that on. 
 
 `pi@raspi0:~ $ sudo ip link set eth0 down`
+
 `pi@raspi0:~ $ sudo ethtool -s eth0 duplex full`
+
 `pi@raspi0:~ $ sudo ip link set eth0 up`
 
 
