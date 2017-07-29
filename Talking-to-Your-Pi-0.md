@@ -79,6 +79,37 @@ and then make sure its executable
 `chmod a+x /etc/modprobe.d/g_ether.sh`
 
 This grabs the serial number from the device tree, and uses sed to format it and generate two max addresses (a weirdness of the USB ethernet implementation). Finally we do the modprobe, forcing the two parameters in. The g_ether.conf file is used by modprobe (it only pays attention to .conf files) and basically just calls the shell script to install the driver, scanning and configuring the module.
+### This still doesnt work right.
+The method above works correctly almost always - but its still NQR. What is observed is that if the Pi is booted while plugged into the host g_ether gets loaded but it doesn't enable RNDIS. If a keyboard is plugged into the OTG port, and then the host is plugged in again, RNDIS comes up correctly. Alternatively if the loading of g_ether is put slightly later, in rc.local rather than in etc/modprobe.d everything works ok. Looks like we have a race condition somewhere.
+
+dmesg when using rc.local
+[   13.989144] using random self ethernet address
+[   13.989158] using random host ethernet address
+[   13.989168] using host ethernet address: 02:00:6b:89:8e:a0
+[   13.989175] using self ethernet address: 06:00:6b:89:8e:a0
+[   13.994658] usb0: HOST MAC 02:00:6b:89:8e:a0
+[   13.994824] usb0: MAC 06:00:6b:89:8e:a0
+[   13.994872] using random self ethernet address
+[   13.994880] using random host ethernet address
+[   13.995004] g_ether gadget: Ethernet Gadget, version: Memorial Day 2008
+[   13.995012] g_ether gadget: g_ether ready
+[   13.995026] dwc2 20980000.usb: bound driver g_ether
+
+
+using /etc/modules-load.d/
+[    3.018561] udc-core: couldn't find an available UDC - added [g_ether] to list of pending drivers
+...
+[    6.621709] using random self ethernet address
+[    6.621729] using random host ethernet address
+[    6.621742] using host ethernet address: 02:00:6b:89:8e:a0
+[    6.621751] using self ethernet address: 06:00:6b:89:8e:a0
+[    6.623152] usb0: HOST MAC 02:00:6b:89:8e:a0
+[    6.631471] usb0: MAC 06:00:6b:89:8e:a0
+[    6.631548] using random self ethernet address
+[    6.631559] using random host ethernet address
+[    6.631717] g_ether gadget: Ethernet Gadget, version: Memorial Day 2008
+[    6.631729] g_ether gadget: g_ether ready
+[    6.631746] dwc2 20980000.usb: bound driver g_ether
 
 Now that we have a consistent MAC address set we can configure the debian host. Previously you could do the following steps (perhaps so that you could log in) but every time you reboot the Pi0 it would stop working as the MAC addresses change. Use the Applications->Settings->Network Connections tool. Create a new ethernet device. On the Ethernet tab select the device (you can check this out with ip addr sh as you plug and unplug the pi - see the address that appears and disappears) and edit the entry, removing the device name and leaving ONLY the mac address (remove the brackets too). Next go to the IPv4 Settings tab and for the method select "Shared to other computers" which goes through and sets up the magic required to give the Pi and address, forwarding and masquerading.
 
