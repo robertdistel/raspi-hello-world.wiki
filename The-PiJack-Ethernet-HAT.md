@@ -42,9 +42,13 @@ The device is hooked to the spi port - looking at /sys/devices we see
 
 
 a - huh.... this is different from the .dts. The reason appears to be that the overlay pulled out of the eprom is not quite the same as the one in the linux source tree. To deal with this slight difference the kernel module deals with all possible permutations of names
+
 `cat  /lib/modules/4.9.35+/modules.alias | grep enc28j`
+
 **alias spi:enc28j60 enc28j60**
-**alias of:N\*T\*Cmicrochip,enc28j60C* enc28j60**
+
+**alias of:N\*T\*Cmicrochip,enc28j60C\* enc28j60**
+
 **alias of:N\*T\*Cmicrochip,enc28j60 enc28j60**
 
 so it can deal with all flavors of device tree - sigh...
@@ -52,33 +56,33 @@ so it can deal with all flavors of device tree - sigh...
 ## Performance
 
 We can use two tools to probe the PiJack performance - iperf and ethtool
-apt-get ethtool iperf
+`apt-get ethtool iperf`
 
 Firstly probing with ethtool we get
-pi@raspi0:~ $ sudo ethtool eth0
-Settings for eth0:
-	Supported ports: [ TP ]
-	Supported link modes:   10baseT/Half 10baseT/Full 
-	Supported pause frame use: No
-	Supports auto-negotiation: No
-	Advertised link modes:  Not reported
-	Advertised pause frame use: No
-	Advertised auto-negotiation: No
-	Speed: 10Mb/s
-	Duplex: Half
-	Port: Twisted Pair
-	PHYAD: 0
-	Transceiver: internal
-	Auto-negotiation: off
-	MDI-X: Unknown
-	Current message level: 0x00000036 (54)
-			       probe link ifdown ifup
+`pi@raspi0:~ $ sudo ethtool eth0`
+`Settings for eth0:`
+	`Supported ports: [ TP ]`
+	`Supported link modes:   10baseT/Half 10baseT/Full `
+	`Supported pause frame use: No`
+	`Supports auto-negotiation: No`
+	`Advertised link modes:  Not reported`
+	`Advertised pause frame use: No`
+	`Advertised auto-negotiation: No`
+	`Speed: 10Mb/s`
+	`Duplex: Half`
+	`Port: Twisted Pair`
+	`PHYAD: 0`
+	`Transceiver: internal`
+	`Auto-negotiation: off`
+	`MDI-X: Unknown`
+	`Current message level: 0x00000036 (54)`
+			       `probe link ifdown ifup`
 
 Not many suprises other than the duplex mode. Almost nothing is half duplex - my hub supports full so lets turn that on. 
 
-pi@raspi0:~ $ sudo ip link set eth0 down
-pi@raspi0:~ $ sudo ethtool -s eth0 duplex full
-pi@raspi0:~ $ sudo ip link set eth0 up
+`pi@raspi0:~ $ sudo ip link set eth0 down`
+`pi@raspi0:~ $ sudo ethtool -s eth0 duplex full`
+`pi@raspi0:~ $ sudo ip link set eth0 up`
 
 
 
