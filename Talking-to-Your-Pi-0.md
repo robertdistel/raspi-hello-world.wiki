@@ -79,8 +79,8 @@ and then make sure its executable
 `chmod a+x /etc/modprobe.d/g_ether.sh`
 
 This grabs the serial number from the device tree, and uses sed to format it and generate two max addresses (a weirdness of the USB ethernet implementation). Finally we do the modprobe, forcing the two parameters in. The g_ether.conf file is used by modprobe (it only pays attention to .conf files) and basically just calls the shell script to install the driver, scanning and configuring the module.
-### This still doesnt work right.
-The method above works correctly almost always - but its still NQR. What is observed is that if the Pi is booted while plugged into the host g_ether gets loaded but it doesn't enable RNDIS. If a keyboard is plugged into the OTG port, and then the host is plugged in again, RNDIS comes up correctly. Alternatively if the loading of g_ether is put slightly later, in rc.local rather than in etc/modprobe.d everything works ok. Looks like we have a race condition somewhere.
+### This still doesn't work right.
+The method above works correctly almost always - but its still NQR(Not Quite Right). What is observed is that if the Pi is booted while plugged into the host g_ether gets loaded but it doesn't enable RNDIS. If a keyboard is plugged into the OTG port, and then the host is plugged in again, RNDIS comes up correctly. Alternatively if the loading of g_ether is put slightly later, in rc.local rather than in etc/modprobe.d everything works ok. Looks like we have a race condition somewhere.
 
 dmesg when using rc.local
 [   13.989144] using random self ethernet address
@@ -110,7 +110,7 @@ using /etc/modules-load.d/
 [    6.631717] g_ether gadget: Ethernet Gadget, version: Memorial Day 2008
 [    6.631729] g_ether gadget: g_ether ready
 [    6.631746] dwc2 20980000.usb: bound driver g_ether
-
+The problem appears to be a race in the registration of the g_ether and dwc2 modules. Both modules (indirectly) depend on udc_core, forcing it to load and initialise. If the gadget initialises prior to dwc2 it is supposed to be queued on a list of pending drivers, waiting for a udc driver to be loaded. However when the udc driver (dwc2) is loaded the pending queue is not processed and g_ether is never started. If the order is reversed its all ok. Hence we HAVE to enforce loading dwc2 prior to g_ether, or debug dwc2 and get it to correctly handle pending gadgets (to much like hard work). The easy way to fix this is to alter /etc/modprobe.d/g_ether.sh again to add /sbin/modprobe dwc2 infront of the load og g_ether, forcing the loading to be serialised (they occur on the same thread). 
 Now that we have a consistent MAC address set we can configure the debian host. Previously you could do the following steps (perhaps so that you could log in) but every time you reboot the Pi0 it would stop working as the MAC addresses change. Use the Applications->Settings->Network Connections tool. Create a new ethernet device. On the Ethernet tab select the device (you can check this out with ip addr sh as you plug and unplug the pi - see the address that appears and disappears) and edit the entry, removing the device name and leaving ONLY the mac address (remove the brackets too). Next go to the IPv4 Settings tab and for the method select "Shared to other computers" which goes through and sets up the magic required to give the Pi and address, forwarding and masquerading.
 
 ## What about name resolution.
