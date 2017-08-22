@@ -56,7 +56,7 @@ There are a number of things done when making the build tools
 
 When cross compiling you will need to update your path to point at the cross compiler bin directory when the build script is not correctly setup for cross compiling - generally you will be asked for an install root, a tool path and a tool prefix.
 
-##Building Using A Filesystem Root
+## Building Using A Filesystem Root
 
 A typical activity would require building software that uses additional libraries and headers than the set installed by the cross-compiler chain. One example would be to use a installation image built by another tool to build your own software.
 For Raspbian file system images can be built using pi-gen to build a Raspbian image suitable for installation onto a sd card.
