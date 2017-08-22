@@ -43,9 +43,8 @@ For the correct ARMv6 support we need to do a little alteration.
 
 Save the configuration
 
-and start buidling
+and start building
 ./ct-ng build
-
 by default the output goes to ~/x-tools/
 
 ## What it Does
@@ -56,4 +55,50 @@ There are a number of things done when making the build tools
 3. The build tools are installed together and some symlinks are set up. A cross tool directory is created, the name is based of the configuration being built and the tools are placed under the bin directory. These are tools that run on your host to build for your target. A sysroot directory is created that contains the include and lib files in a path EXACTLY the same as on your target. ie. there is a /usr/lib and /usr/include as if you had installed the compiler as the native compiler on the target system. If you want to install additional libraries into your default compiler installation (such that they are accessible through #include <...> ) you can install them under the sysroot directory. 
 
 When cross compiling you will need to update your path to point at the cross compiler bin directory when the build script is not correctly setup for cross compiling - generally you will be asked for an install root, a tool path and a tool prefix.
+
+##Building Using A Filesystem Root
+
+A typical activity would require building software that uses additional libraries and headers than the set installed by the cross-compiler chain. One example would be to use a installation image built by another tool to build your own software.
+For Raspbian file system images can be built using pi-gen to build a Raspbian image suitable for installation onto a sd card.
+
+pi-gen places the built images in the deploy directory. A zip file with the sd-card image is built as well as a directory containing the "top level" of the deployed image. Inside the directory you will find a root.tar.xz
+file which is the root file system of your Raspbian distribution.
+
+You can extract the file system (modern tar understands the 7zip format natively) into a convenient location 
+
+`tar xf root.tar.xz`
+
+and set up your cross-compiler tools chain to use the includes and libs from the file system tree.
+
+Add the include paths
+`~/raspi-rootfs/usr/include/arm-linux-gnueabihf`
+`~/raspi-rootfs/usr/include`
+
+and the library paths
+`~/raspi-rootfs/usr/lib/arm-linux-gnueabihf`
+
+to your tool chain.
+
+And one final fix....
+
+You will have link errors - there are two .so files that are actually linker scripts. They have ABSOLUTE paths to referenced link files - and so rather than using your library paths ld will try and look at your real file system to link your program.
+
+The problems are in the cross-compilers sysroot and the root directory of your image
+Assuming you are using the raspbian tools this is at
+
+`~/git/tools/arm-bcm2708/arm-rpi-4.9.3-linux-gnueabihf/arm-linux-gnueabihf/sysroot/usr/lib`
+
+edit libc.so and libpthread.so to remove the absolute paths - make them look like this
+
+
+`cat libc.so `
+
+`/* GNU ld script`
+   `Use the shared library, but some functions are only in`
+   `the static library, so try that secondarily.  */`
+`OUTPUT_FORMAT(elf32-littlearm)`
+`GROUP ( libc.so.6 libc_nonshared.a  AS_NEEDED ( ld-linux-armhf.so.3 ) )`
+
+Do this in both directory trees (the compiler sysroot and your sample image)
+
 
