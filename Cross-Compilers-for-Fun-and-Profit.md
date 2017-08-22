@@ -93,15 +93,15 @@ edit libc.so and libpthread.so to remove the absolute paths - make them look lik
 
 `cat libc.so `
 
-`/* GNU ld script
+`/* GNU ld script`
 
-    Use the shared library, but some functions are only in
+    `Use the shared library, but some functions are only in`
 
-   the static library, so try that secondarily.  */
+   `the static library, so try that secondarily.  */`
 
-OUTPUT_FORMAT(elf32-littlearm)
+`OUTPUT_FORMAT(elf32-littlearm)`
 
-GROUP ( libc.so.6 libc_nonshared.a  AS_NEEDED ( ld-linux-armhf.so.3 ) )`
+`GROUP ( libc.so.6 libc_nonshared.a  AS_NEEDED ( ld-linux-armhf.so.3 ) )`
 
 Do this in both directory trees (the compiler sysroot and your sample image)
 
