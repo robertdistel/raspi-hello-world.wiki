@@ -68,6 +68,10 @@ The reference to your repository must be added to the list of sources used by ap
 
 `add-apt-repository http://drobo5n:8080/ amd64/`
 
+You may need to add the apt software management tools for the add-apt-repository tool
+
+`sudo apt-get install software-properties-common`
+
 or add an entry 
 `vi /etc/apt/sources.list` 
 or add a file into  
