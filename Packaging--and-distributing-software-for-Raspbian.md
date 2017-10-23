@@ -66,7 +66,9 @@ and run checkinstall, providing the package name, version and architecture
 
 The reference to your repository must be added to the list of sources used by apt.
 
-`add-apt-repository http://drobo5n:8080/ amd64/`
+`add-apt-repository "http://drobo5n:8080/ amd64/"`
+
+Watch out for the quotes!
 
 You may need to add the apt software management tools for the add-apt-repository tool
 
