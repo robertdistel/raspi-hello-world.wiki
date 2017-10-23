@@ -138,7 +138,7 @@ Finally we need to make apt aware of our public key. this needs to be done for e
 
 and then for each user of the repo
 
-`wget -O - http://drobo5n/public.key | sudo apt-key add -`
+`wget -O - http://drobo5n.local:8080/public.key | sudo apt-key add -`
 
 to make apt aware of the public key.
 
